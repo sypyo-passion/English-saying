@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <title>영어 명언: 해석 & 토론 미니앱</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <style>
+    :root{
+      --bg:#f6f7fb; --ink:#1a1a1a; --muted:#6b7280; --card:#fff;
+      --accent:#4b7bec; --accent2:#10b981; --warn:#ef4444;
+      --shadow:0 8px 24px rgba(0,0,0,.08); --r:18px;
+    }
+    *{box-sizing:border-box}
+    body{margin:0; padding:24px; font-family:system-ui,-apple-system,Segoe UI,Roboto,"Noto Sans KR",sans-serif; background:var(--bg); color:var(--ink)}
+    h1{margin:0 0 6px; font-size:28px}
+    .sub{color:var(--muted); margin-bottom:18px}
+    .wrap{max-width:980px; margin:0 auto; display:grid; gap:16px}
+    .card{background:var(--card); border-radius:var(--r); padding:18px; box-shadow:var(--shadow)}
+    .row{display:flex; gap:10px; align-items:center; flex-wrap:wrap}
+    button{appearance:none; border:0; padding:10px 14px; border-radius:14px; font-weight:700; color:#fff; background:var(--accent); cursor:pointer}
+    button.alt{background:var(--accent2)}
+    button.ghost{background:#111; opacity:.85}
+    button:disabled{opacity:.5; cursor:not-allowed}
+    .mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace; font-size:12px; color:#555}
+    .quote{font-size:22px; line-height:1.6; background:#fafbff; border:1px dashed #dbe5f0; border-radius:14px; padding:16px; user-select:text}
+    .quote em{font-style:normal; background:#fffbcc; border-radius:6px; padding:0 4px}
+    .author{color:var(--muted); margin-top:6px}
+    textarea{width:100%; min-height:110px; padding:12px; border:1px solid #e5e7eb; border-radius:12px; resize:vertical}
+    .col2{display:grid; gap:14px; grid-template-columns:1.2fr .8fr}
+    @media (max-width:900px){.col2{grid-template-columns:1fr}}
+    .list{margin:6px 0 0; padding-left:18px}
+    .small{font-size:12px; color:var(--muted)}
+    .panel{background:#f9fafb; border:1px solid #e5e7eb; border-radius:12px; padding:12px}
+    .timer{font-variant-numeric:tabular-nums; font-size:28px; font-weight:800}
+    .tag{display:inline-block; font-size:11px; background:#111; color:#fff; padding:3px 8px; border-radius:999px; opacity:.75}
+    .def{line-height:1.55}
+    .def h4{margin:2px 0 4px; font-size:14px}
+    .def .pos{font-size:12px; color:#475569}
+    .badge{display:inline-block; padding:3px 8px; font-size:11px; background:#eef2ff; color:#3730a3; border-radius:999px; margin-left:8px}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <h1>영어 명언 랜덤 뽑기 · 해석 & 토론</h1>
+      <div class="sub">Quotable API + Free Dictionary API (회원가입/키 불필요)</div>
+    </header>
+
+    <!-- 명언 카드 -->
+    <section class="card">
+      <div class="row" style="justify-content:space-between; align-items:flex-start">
+        <div class="row">
+          <button id="btnNext">🔄 랜덤 명언</button>
+          <button id="btnEasy" class="alt">🧩 쉬운 영어 템플릿</button>
+          <button id="btnCopy" class="ghost">📋 명언 복사</button>
+        </div>
+        <span class="tag">Quotable API</span>
+      </div>
+
+      <div id="quoteBox" class="quote" title="단어를 드래그하거나 더블클릭해 보세요. 뜻을 오른쪽 패널에서 확인할 수 있어요.">
+        “The only limit to our realization of tomorrow is our doubts of today.”
+      </div>
+      <div id="author" class="author">— Franklin D. Roosevelt</div>
+      <div class="small mono">GET https://api.quotable.io/random</div>
+    </section>
+
+    <section class="col2">
+      <!-- 왼쪽: 해석 & 쉬운 영어 -->
+      <div class="card">
+        <h3 style="margin:0 0 10px">1) 해석 · 쉬운 영어로 바꾸기</h3>
+        <div class="row" style="margin-bottom:8px">
+          <button id="btnInsertQuote" class="">📝 명언 붙여넣기</button>
+          <button id="btnClear" class="">🧹 지우기</button>
+        </div>
+        <textarea id="taKorean" placeholder="① 한국어 해석을 적어 보세요."></textarea>
+        <div style="height:8px"></div>
+        <textarea id="taSimple" placeholder="② 쉬운 영어(Paraphrase)로 바꿔 보세요.&#10;예) It means that ... / In other words, ..."></textarea>
+        <div class="small">
+          팁: 의미 단위를 나눠 간단한 문장으로 바꾸고, 추상어는 구체적인 예시로 치환하세요.
+        </div>
+      </div>
+
+      <!-- 오른쪽: 단어 사전 + 토론/타이머 -->
+      <div class="card">
+        <div class="row" style="justify-content:space-between; align-items:center">
+          <h3 style="margin:0">2) 단어 풀이 & 토론</h3>
+          <span class="tag">Free Dictionary API</span>
+        </div>
+        <div class="panel def" id="defBox">단어를 <b>더블클릭</b>하거나 텍스트를 <b>선택</b>한 뒤 아래 <b>뜻 보기</b>를 눌러 보세요.</div>
+        <div class="row" style="margin:8px 0 12px">
+          <button id="btnLookup">🔎 뜻 보기</button>
+          <span id="selWord" class="badge" style="display:none"></span>
+        </div>
+
+        <div class="panel">
+          <div class="row" style="justify-content:space-between; align-items:center">
+            <strong>토론 프롬프트</strong>
+            <div class="row">
+              <button id="btnPrompts" class="alt">🎲 프롬프트 새로고침</button>
+              <span class="timer" id="timer">01:00</span>
+              <button id="btnStart" class="ghost">▶︎ 시작</button>
+              <button id="btnReset" class="ghost">⟲ 리셋</button>
+            </div>
+          </div>
+          <ul id="prompts" class="list">
+            <li>What does this quote mean in your own words?</li>
+            <li>Do you agree with the author? Why or why not?</li>
+            <li>Share a personal example that relates to this quote.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <section class="card">
+      <h3 style="margin:0 0 6px">수업 운영 팁</h3>
+      <ul class="list">
+        <li><b>Think–Pair–Share:</b> 2분 개인 작성 → 3분 짝 토론 → 1분 발표.</li>
+        <li><b>타이머</b>로 1분 스피치 훈련(유창성·시간 관리).</li>
+        <li><b>단어 클릭 사전</b>으로 어휘 확장(품사·발음·예문 확인).</li>
+        <li><b>루브릭(3요소×3점):</b> 의미 전달·언어 정확성·참여도.</li>
+      </ul>
+    </section>
+
+    <footer class="small">
+      Made for class use • APIs: Quotable (quotes), Free Dictionary (word lookup)
+    </footer>
+  </div>
+
+  <script>
+    const $ = (s) => document.querySelector(s);
+    const quoteBox = $("#quoteBox");
+    const authorEl = $("#author");
+    const defBox = $("#defBox");
+    const selBadge = $("#selWord");
+    let currentQuote = { content:"", author:"" };
+
+    // ===== 1) 랜덤 명언 =====
+    async function fetchQuote(){
+      quoteBox.textContent = "⏳ Loading a random quote…";
+      authorEl.textContent = "";
+      try{
+        const r = await fetch("https://api.quotable.io/random");
+        if(!r.ok) throw new Error("API error");
+        const d = await r.json();
+        currentQuote = { content: d.content, author: d.author };
+        renderQuote(d.content, d.author);
+      }catch(e){
+        quoteBox.textContent = "⚠️ 불러오지 못했어요. 네트워크를 확인 후 다시 시도하세요.";
+        console.error(e);
+      }
+    }
+    function renderQuote(text, author){
+      // 큰따옴표 감싸기 & 단어 더블클릭 안내
+      quoteBox.innerHTML = "“" + escapeHtml(text) + "”";
+      authorEl.textContent = "— " + author;
+    }
+    function escapeHtml(s){
+      return s.replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+    }
+
+    // ===== 2) 쉬운 영어 템플릿 =====
+    function insertEasyTemplate(){
+      const tmpl =
+`Paraphrase (쉬운 영어):
+- In other words, ...
+- It means that ...
+- The author suggests that ...
+
+Why? (이유 1문장):
+- Because ...
+
+Example (예시 1개):
+- For example, ...`;
+      $("#taSimple").value = tmpl;
+      $("#taSimple").focus();
+    }
+
+    // ===== 3) 에디터 보조 =====
+    function insertQuoteToTextarea(){
+      const q = `“${currentQuote.content}” — ${currentQuote.author}`;
+      const ta = $("#taKorean");
+      ta.value = (ta.value ? ta.value + "\n\n" : "") + q + "\n\n[한국어 해석]: ";
+      ta.focus();
+      ta.setSelectionRange(ta.value.length, ta.value.length);
+    }
+    function clearEditors(){
+      $("#taKorean").value = "";
+      $("#taSimple").value = "";
+    }
+    async function copyQuote(){
+      const txt = `“${currentQuote.content}” — ${currentQuote.author}`;
+      try{ await navigator.clipboard.writeText(txt); btnBlink("#btnCopy"); }
+      catch{ alert("복사에 실패했어요. 브라우저 권한을 확인해 주세요."); }
+    }
+    function btnBlink(id){
+      const el = $(id); const old = el.textContent;
+      el.textContent = "✅ 복사됨";
+      setTimeout(()=> el.textContent = old, 900);
+    }
+
+    // ===== 4) 단어 선택 & 사전 조회 =====
+    function getSelectedWord(){
+      const sel = window.getSelection();
+      const t = sel ? sel.toString().trim() : "";
+      if(!t) return "";
+      // 가장 단순한 토큰 정리(구두점 제거)
+      return t.replace(/^[^A-Za-z]+|[^A-Za-z]+$/g,"").toLowerCase();
+    }
+    let lastWord = "";
+    quoteBox.addEventListener("dblclick", ()=>{
+      const w = getSelectedWord();
+      if(w){ lastWord = w; selBadge.textContent = w; selBadge.style.display = "inline-block"; }
+    });
+
+    async function lookupWord(){
+      const w = getSelectedWord() || lastWord;
+      if(!w){ defBox.innerHTML = "먼저 단어를 <b>더블클릭</b>하거나 드래그로 선택하세요."; return; }
+      selBadge.textContent = w; selBadge.style.display = "inline-block";
+      defBox.innerHTML = "🔎 Looking up <b>"+ w +"</b> ...";
+      try{
+        const r = await fetch("https://api.dictionaryapi.dev/api/v2/entries/en/" + encodeURIComponent(w));
+        if(!r.ok) throw new Error("not found");
+        const data = await r.json();
+        renderDefinition(w, data);
+      }catch(e){
+        defBox.innerHTML = "🙈 사전에 <b>"+ w +"</b>가 없거나 네트워크 오류가 발생했어요.";
+      }
+    }
+    function renderDefinition(word, data){
+      // 가장 첫 항목만 간단히 표시
+      const entry = Array.isArray(data) ? data[0] : null;
+      if(!entry){ defBox.textContent = "결과가 없어요."; return; }
+      const phon = entry.phonetic ? ` /${entry.phonetic}/` : "";
+      let html = `<h4>${word}${phon}</h4>`;
+      if(entry.meanings){
+        entry.meanings.slice(0,2).forEach(m=>{
+          html += `<div class="pos"><b>${m.partOfSpeech || ""}</b></div>`;
+          const defs = (m.definitions||[]).slice(0,2).map(d=>`- ${escapeHtml(d.definition)}`).join("<br>");
+          html += `<div>${defs}</div>`;
+        });
+      }
+      defBox.innerHTML = html;
+    }
+
+    // ===== 5) 토론 프롬프트 & 타이머 =====
+    const promptPool = [
+      "What does this quote mean in your own words?",
+      "Do you agree with the author? Why or why not?",
+      "Share a personal story that relates to this quote.",
+      "Which word in the quote is most powerful? Explain.",
+      "How would you apply this idea to your life this week?",
+      "Paraphrase the quote into one short sentence.",
+      "Give a counterexample or limitation to the quote."
+    ];
+    function shufflePrompts(){
+      const arr = [...promptPool].sort(()=>Math.random()-0.5).slice(0,3);
+      $("#prompts").innerHTML = arr.map(s=>`<li>${s}</li>`).join("");
+    }
+
+    let sec = 60, timerId = null;
+    function fmt(n){ return (n<10?"0":"") + n; }
+    function renderTimer(){ $("#timer").textContent = `01:${fmt(sec)}`; }
+    function startTimer(){
+      if(timerId) return;
+      sec = 60; renderTimer();
+      timerId = setInterval(()=>{
+        sec--; $("#timer").textContent = `00:${fmt(sec)}`;
+        if(sec<=0){ clearInterval(timerId); timerId=null; beep(); }
+      },1000);
+    }
+    function resetTimer(){ clearInterval(timerId); timerId=null; sec=60; renderTimer(); }
+    function beep(){
+      try{
+        const ctx = new (window.AudioContext||window.webkitAudioContext)();
+        const o = ctx.createOscillator(); const g = ctx.createGain();
+        o.type="sine"; o.frequency.value=880; o.connect(g); g.connect(ctx.destination);
+        o.start(); setTimeout(()=>{o.stop(); ctx.close()},180);
+      }catch(e){}
+    }
+
+    // ===== 이벤트 바인딩 =====
+    $("#btnNext").addEventListener("click", fetchQuote);
+    $("#btnEasy").addEventListener("click", insertEasyTemplate);
+    $("#btnCopy").addEventListener("click", copyQuote);
+    $("#btnInsertQuote").addEventListener("click", insertQuoteToTextarea);
+    $("#btnClear").addEventListener("click", clearEditors);
+    $("#btnLookup").addEventListener("click", lookupWord);
+    $("#btnPrompts").addEventListener("click", shufflePrompts);
+    $("#btnStart").addEventListener("click", startTimer);
+    $("#btnReset").addEventListener("click", resetTimer);
+
+    // 초기 로딩
+    fetchQuote().catch(()=>{});
+    shufflePrompts(); renderTimer();
+  </script>
+</body>
+</html>
